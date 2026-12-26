@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <title>Rubi 设置</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="hero">
+        <img class="avatar" src="../../assets/icon.png" alt="Rubi 图标" />
+        <div>
+          <h1>Rubi 设置</h1>
+          <p class="sub">把它养得更像你家的兔兔。</p>
+        </div>
+      </header>
+
+      <form id="form" autocomplete="off">
+        <section class="field">
+          <label for="name">名字</label>
+          <input id="name" name="name" type="text" maxlength="12" placeholder="Rubi" spellcheck="false" />
+          <p class="hint">最多 12 个字，会出现在右键菜单里。</p>
+        </section>
+
+        <section class="field">
+          <div class="row">
+            <label for="scale">体型</label>
+            <output id="scale-out" for="scale">100%</output>
+          </div>
+          <input id="scale" name="scale" type="range" min="0.7" max="1.25" step="0.05" />
+          <div class="ticks"><span>小小只</span><span>圆滚滚</span></div>
+        </section>
+
+        <section class="field">
+          <div class="row">
+            <label for="palette">毛色</label>
+            <div class="swatches" id="swatches" aria-hidden="true"></div>
+          </div>
+          <select id="palette" name="palette">
+            <option value="milktea">奶茶重点 · 奶油身体 + 奶茶色垂耳</option>
+            <option value="cream">奶白 · 像刚出炉的糯米团子</option>
+            <option value="oat">燕麦 · 暖洋洋的燕麦棕</option>
+            <option value="smoke">烟灰 · 软乎乎的蓝灰色</option>
+          </select>
+          <p class="hint">想完全复刻自家兔兔的花色？看仓库里的 <code>docs/教程.md</code>。</p>
+        </section>
+
+        <section class="field">
+          <label for="sleep">多久没人理它，就自己睡着？</label>
+          <select id="sleep" name="idleSleepSec">
+            <option value="30">30 秒</option>
+            <option value="60">1 分钟（推荐）</option>
+            <option value="120">2 分钟</option>
+            <option value="0">永远不睡，一直陪我</option>
+          </select>
+        </section>
+
+        <section class="toggles">
+          <label class="toggle-row">
+            <span>
+              <strong>始终置顶</strong>
+              <small>待在其它窗口上面，不会被挡住</small>
+            </span>
+            <input id="alwaysOnTop" type="checkbox" />
+            <i aria-hidden="true"></i>
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>开机自动启动</strong>
+              <small>登录 Windows 之后自动把 Rubi 叫出来</small>
+            </span>
+            <input id="autoLaunch" type="checkbox" />
+            <i aria-hidden="true"></i>
+          </label>
+        </section>
+      </form>
+
+      <p class="toast" id="toast" role="status"></p>
+
+      <footer>
+        <button type="button" class="ghost" id="reset">恢复默认</button>
+        <div class="spacer"></div>
+        <button type="button" class="ghost" id="cancel">取消</button>
+        <button type="button" class="primary" id="save">保存并关闭</button>
+      </footer>
+
+      <div class="links">
+        <button type="button" class="link" id="dock">回到屏幕右下角</button>
+        <span>·</span>
+        <button type="button" class="link" id="repo">GitHub 仓库</button>
+        <span>·</span>
+        <span id="version">v0.1.0</span>
+      </div>
+    </main>
+    <script src="./settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+# 依赖与构建产物
+node_modules/
+release/
+dist/
+out/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 自家兔兔的参考照默认不进入 Git（隐私）。
+# 想公开照片：删掉下面两行参考照规则，或者 `git add -f reference/某张照片.jpg`。
+reference/*
+!reference/README.md

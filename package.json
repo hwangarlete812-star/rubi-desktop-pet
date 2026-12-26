@@ -1,0 +1,71 @@
+{
+  "name": "rubi-desktop-pet",
+  "productName": "Rubi",
+  "version": "0.1.0",
+  "description": "Rubi — 以你家垂耳兔为原型的开源 3D 桌面宠物（Electron + Three.js）",
+  "main": "src/main.js",
+  "private": true,
+  "author": "hwangarlete812-star",
+  "license": "MIT",
+  "homepage": "https://github.com/hwangarlete812-star/rubi-desktop-pet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hwangarlete812-star/rubi-desktop-pet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hwangarlete812-star/rubi-desktop-pet/issues"
+  },
+  "keywords": [
+    "desktop-pet",
+    "electron",
+    "threejs",
+    "3d",
+    "rabbit",
+    "lop-eared-rabbit",
+    "desktop"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "electron . --selftest",
+    "shot": "electron . --shot",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.hwangarlete812-star.rubi",
+    "productName": "Rubi",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Rubi-${version}-portable.exe"
+    }
+  }
+}

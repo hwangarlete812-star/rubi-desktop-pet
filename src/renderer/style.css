@@ -1,0 +1,88 @@
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#pet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+#backdrop,
+#badge,
+#watermark {
+  display: none;
+  pointer-events: none;
+}
+
+/* —————— 只在截图模式（?shot=1）出现的漂亮背景 —————— */
+body.shot #backdrop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.95), transparent 42%),
+    radial-gradient(circle at 85% 16%, rgba(255, 214, 196, 0.85), transparent 45%),
+    linear-gradient(160deg, #fdf4ea 0%, #f7e3d4 52%, #edd4c5 100%);
+}
+
+body.shot #backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(176, 122, 95, 0.16) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 72%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 72%);
+}
+
+body.shot #badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 18px rgba(148, 104, 80, 0.12);
+  color: #7d5b4b;
+  font-family: 'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+}
+
+body.shot #badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f39a9a;
+  box-shadow: 0 0 0 3px rgba(243, 154, 154, 0.22);
+}
+
+body.shot #watermark {
+  display: block;
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(125, 91, 75, 0.55);
+}
