@@ -589,9 +589,12 @@ async function runSelfTest() {
     await wait(700);
     check('设置窗口已加载', Boolean(settingsWin && !settingsWin.isDestroyed()));
     const shot = await settingsWin.webContents.capturePage();
-    fs.mkdirSync(path.join(__dirname, '..', 'docs', 'images'), { recursive: true });
-    fs.writeFileSync(path.join(__dirname, '..', 'docs', 'images', 'settings.png'), shot.toPNG());
-    console.log('[selftest] 设置窗口截图已保存 docs/images/settings.png');
+    const shotsDir = app.isPackaged
+      ? path.join(os.tmpdir(), 'rubi-selftest')
+      : path.join(__dirname, '..', 'docs', 'images');
+    fs.mkdirSync(shotsDir, { recursive: true });
+    fs.writeFileSync(path.join(shotsDir, 'settings.png'), shot.toPNG());
+    console.log('[selftest] 设置窗口截图已保存', path.join(shotsDir, 'settings.png'));
 
     const js =
       "window.rubiSettings.save({ name: 'Rubi', scale: 1.1, palette: 'oat', idleSleepSec: 30, alwaysOnTop: true, autoLaunch: false }).then(r => r.ok)";
@@ -609,6 +612,7 @@ async function runSelfTest() {
     const failed = results.filter((r) => !r.ok);
     console.log(`[selftest] ${results.length - failed.length}/${results.length} passed`);
     if (failed.length) console.log('[selftest] FAILED: ' + failed.map((f) => f.name).join(', '));
+    fs.writeFileSync(path.join(os.tmpdir(), 'rubi-selftest-result.json'), JSON.stringify({ results, passed: failed.length === 0 }, null, 2));
   } catch (err) {
     console.error('[selftest] ERROR', err);
   }

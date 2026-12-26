@@ -7,6 +7,7 @@
     <img alt="electron" src="https://img.shields.io/badge/Electron-45-7d5b4b?style=flat-square" />
     <img alt="three" src="https://img.shields.io/badge/Three.js-0.188-7d5b4b?style=flat-square" />
     <img alt="license" src="https://img.shields.io/badge/license-MIT-c98660?style=flat-square" />
+    <img alt="release" src="https://img.shields.io/github/v/release/hwangarlete812-star/rubi-desktop-pet?style=flat-square" />
   </p>
 </div>
 
@@ -53,6 +54,9 @@ npm start
 ```
 
 一秒钟后，右下角就会出现一只蹲着的 Rubi。
+
+> **不想自己搭环境？** 到 [Releases](https://github.com/hwangarlete812-star/rubi-desktop-pet/releases) 下载 Windows 便携版 `Rubi-0.1.0-portable.exe`，双击就能用（首次启动要解压一会儿）。
+> exe 没有数字签名，SmartScreen 可能提示「已保护你的电脑」——点「更多信息 → 仍要运行」即可；不放心就用上面的源码方式运行。
 
 > **国内网络小贴士**：Electron 的二进制在第一次 `npm start` 时才会下载，直连 GitHub 可能很慢或失败。
 > 先设置镜像再启动即可（PowerShell）：
