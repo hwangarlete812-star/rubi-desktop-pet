@@ -3,12 +3,30 @@
  *
  * 想改成你家兔兔的颜色？只需要改这里（或在桌宠「设置」里切换）。
  * 每个字段的含义：
- *   fur       身体主色          furLight  肚皮 / 口鼻 / 爪子等浅色
- *   ear       耳朵外侧颜色      earInner  耳朵内侧颜色
- *   nose      鼻子颜色          blush     腮红颜色
+ *   fur       主色 / 白毛         furLight  口鼻 / 爪子 / 胸毛等浅色
+ *   ear       耳朵外侧颜色        earInner  耳朵内侧颜色
+ *   nose      鼻子颜色            blush     腮红颜色
  *   eye       眼睛颜色
+ *
+ * 可选字段（目前只有「橘白 · 我家兔兔」用到）：
+ *   patch     花纹的橘色
+ *   pattern   'ginger' → 打开 rabbit.js 里的顶点着色花纹（白鼻梁 + 橘眼罩 + 橘鞍背…）
  */
 export const PALETTES = {
+  // —— 按 reference/ 里 6 张本尊照片提炼的「我家兔兔」皮肤（v0.2 起的默认）——
+  ginger: {
+    label: '橘白 · 我家兔兔',
+    hint: '白鼻梁 + 橘色眼罩 + 橘色垂耳 + 白胸毛',
+    fur: '#f6eee2', // 白毛（身体 / 鼻梁 / 围兜 / 白袜子）
+    furLight: '#fffaf2',
+    ear: '#b27c57', // 奶茶橘色的垂耳
+    earInner: '#e7b9a8',
+    nose: '#d59a97', // 浅粉鼻头
+    blush: '#f1a79a',
+    eye: '#1f1815',
+    patch: '#c17b4b', // 本尊的橘棕色花纹
+    pattern: 'ginger',
+  },
   milktea: {
     label: '奶茶重点',
     hint: '奶油色身体 + 奶茶色垂耳',

@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 
 const SWATCHES = {
+  ginger: ['#c98554', '#f6eee2', '#e7b9a8'],
   milktea: ['#ecd9bd', '#b58a68', '#f0a292'],
   cream: ['#f5eee3', '#eadbc8', '#f5b3a6'],
   oat: ['#d9bf9c', '#b98f68', '#eda696'],

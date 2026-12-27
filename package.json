@@ -1,7 +1,7 @@
 {
   "name": "rubi-desktop-pet",
   "productName": "Rubi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rubi — 以你家垂耳兔为原型的开源 3D 桌面宠物（Electron + Three.js）",
   "main": "src/main.js",
   "private": true,

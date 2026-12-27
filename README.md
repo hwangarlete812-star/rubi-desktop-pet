@@ -22,8 +22,14 @@ Rubi 会安静地蹲在你的桌面右下角：呼吸、眨眼、耳朵一抖一
 | :---: | :---: | :---: | :---: |
 | ![发呆](docs/images/idle.png) | ![摸摸头](docs/images/happy.png) | ![吃胡萝卜](docs/images/eat.png) | ![睡觉](docs/images/sleep.png) |
 
-> **关于原型**：仓库里当前是默认的「奶茶重点」Q 版形象（奶油色身体 + 奶茶色垂耳）。
-> 自家兔兔的真实照片放在 `reference/` 里，就可以照着它的花色和比例继续捏 —— 具体做法见 [自定义指南](docs/自定义指南.md)。
+> **关于原型**：Rubi 现在的默认皮肤「橘白 · 我家兔兔」，是按 `reference/` 里 6 张本尊照片提炼出来的：
+> 白色鼻梁、橘色眼罩与脸颊、橘色垂耳、白胸毛、橘色鞍背。照片本身默认不进 Git。
+> 从照片到配色的全过程记录在 [本尊档案](docs/本尊档案.md)，想自己改看 [自定义指南](docs/自定义指南.md)。
+
+<details>
+<summary>看看背面：白腰带 + 橘色鞍背</summary>
+<img src="docs/images/back.png" alt="Rubi 背面：橘色鞍背和白色腰带" width="420" />
+</details>
 
 ## 功能
 
@@ -34,7 +40,7 @@ Rubi 会安静地蹲在你的桌面右下角：呼吸、眨眼、耳朵一抖一
 - **喂胡萝卜**：右键菜单或托盘 → 低头啃胡萝卜，掉碎屑，吃完还要回味一下
 - **睡觉**：∪ 形闭眼、慢呼吸、飘 Zzz；默认 1 分钟没人理就自己睡，点一下或拖一下就醒
 - **蹦一下** 等小互动，**右键菜单**、**系统托盘** 一应俱全
-- **设置窗口**：名字、体型（70%–125%）、4 套毛色、自动睡觉时间、始终置顶、开机自启
+- **设置窗口**：名字、体型（70%–125%）、**5 套毛色**（默认「橘白 · 我家兔兔」）、自动睡觉时间、始终置顶、开机自启
 - 设置与窗口位置持久化（`%APPDATA%\Rubi\rubi.json`）
 - 自带 **自检**（`npm run check`）与 **截图**（`npm run shot -- --pose=happy`）脚本
 
@@ -55,7 +61,7 @@ npm start
 
 一秒钟后，右下角就会出现一只蹲着的 Rubi。
 
-> **不想自己搭环境？** 到 [Releases](https://github.com/hwangarlete812-star/rubi-desktop-pet/releases) 下载 Windows 便携版 `Rubi-0.1.0-portable.exe`，双击就能用（首次启动要解压一会儿）。
+> **不想自己搭环境？** 到 [Releases](https://github.com/hwangarlete812-star/rubi-desktop-pet/releases) 下载最新的 Windows 便携版（`Rubi-0.2.0-portable.exe`），双击就能用（首次启动要解压一会儿）。
 > exe 没有数字签名，SmartScreen 可能提示「已保护你的电脑」——点「更多信息 → 仍要运行」即可；不放心就用上面的源码方式运行。
 
 > **国内网络小贴士**：Electron 的二进制在第一次 `npm start` 时才会下载，直连 GitHub 可能很慢或失败。
@@ -85,13 +91,15 @@ npm start
 
 三分钟版：
 
-1. 打开 [`src/renderer/palette.js`](src/renderer/palette.js)，把 `milktea` 里的颜色换成从你家兔兔照片上吸出来的颜色；
-2. 或者在设置窗口里先试试 4 套预设毛色：奶茶重点 / 奶白 / 燕麦 / 烟灰；
-3. 想改耳朵长度、脸型、眼睛大小 → [`src/renderer/rabbit.js`](src/renderer/rabbit.js) 里的数字都可以直接调。
+1. 打开 [`src/renderer/palette.js`](src/renderer/palette.js)，把 `ginger`（或任何一套）里的颜色换成从你家兔兔照片上吸出来的颜色；
+2. 或者在设置窗口里先试试 5 套预设毛色：**橘白 · 我家兔兔（默认）** / 奶茶重点 / 奶白 / 燕麦 / 烟灰；
+3. 想改耳朵长度、脸型、眼睛大小 → [`src/renderer/rabbit.js`](src/renderer/rabbit.js) 里的数字都可以直接调；
+4. 想改花纹（鼻梁多宽、橘色盖到哪）→ `rabbit.js` 里的 `skullGinger()` 和 `bodyGinger()`。
 
-完整的「拍照 → 提炼兔兔档案 → 改色改比例 → （可选）Blender 建模 / 绑定 / 动画 → 接入项目」流程，看这两篇：
+完整的「拍照 → 提炼兔兔档案 → 改色改比例 → （可选）Blender 建模 / 绑定 / 动画 → 接入项目」流程，看这几篇：
 
 - 📖 **[从一只真实的垂耳兔，到开源的 3D 桌面宠物 · 零基础教程](docs/教程.md)**
+- 🐰 **[本尊档案：6 张照片怎么变成 5 个颜色和一片花纹](docs/本尊档案.md)**
 - 🔧 **[自定义指南：改哪里、怎么改](docs/自定义指南.md)**
 - 🚀 **[把项目发布到 GitHub](docs/发布到GitHub.md)**
 
@@ -107,12 +115,12 @@ rubi-desktop-pet/
 │  │  ├─ index.html · style.css
 │  │  ├─ app.js               场景、灯光、状态机、射线悬停、拖拽、截图姿态
 │  │  ├─ rabbit.js            程序化捏的垂耳兔：几何、材质、表情、动画
-│  │  ├─ palette.js           4 套毛色方案
+│  │  ├─ palette.js           5 套毛色方案（含本尊的橘白花纹）
 │  │  └─ fx.js                爱心 / Zzz / 碎屑 / 星光 粒子
 │  └─ settings/               设置窗口页面
 ├─ assets/                    应用图标、托盘图标、透明底兔兔
 ├─ build/icon.ico             Windows 打包用图标
-├─ docs/                      教程、自定义指南、发布指南 + 截图
+├─ docs/                      教程、本尊档案、自定义指南、发布指南 + 截图
 ├─ reference/                 放你家兔兔参考照的地方（照片默认不进 Git）
 ├─ scripts/                   make_icons.py（画图标）、make_hero.py（合成封面）
 ├─ package.json
@@ -127,6 +135,7 @@ npm start                                  # 运行桌宠
 npm run check                              # 自检：窗口 / 点击穿透 / 状态上报 / 设置读写（12 项）
 npm run shot -- --pose=happy               # 生成 docs/images/happy.png（idle | happy | sleep | eat | hop）
 npm run shot -- --pose=idle --alpha        # 透明底 PNG，给合成封面用
+npm run shot -- --pose=idle --yaw=150      # 换个角度（度）；docs/images/back.png 就是这样拍的
 npm run dist                               # 用 electron-builder 打 Windows 便携版 exe → release/
 python scripts/make_icons.py               # 重新生成图标（需要 Pillow）
 python scripts/make_hero.py                # 重新合成 README 封面（需要 Pillow）
@@ -137,8 +146,8 @@ python scripts/make_hero.py                # 重新合成 README 封面（需要
 ## 已知限制 & 路线图
 
 - 仅在 **Windows 10/11** 上验证过；macOS / Linux 的透明窗口、托盘行为可能不同，欢迎 PR。
-- v0.1 的兔兔是**风格化的程序化模型**，不是你家兔兔的精确复刻。真实照片到了之后，下一步是：
-  - 按照片校准毛色、耳朵长度、脸型（`palette.js` / `rabbit.js`）
+- v0.2 的兔兔是**风格化的程序化模型**：毛色、白鼻梁、橘色眼罩、橘色垂耳、鞍背已经按本尊照片校准，
+  但仍是 Q 版，不是 1:1 复刻（头身比、心形鼻、腮红是艺术加工）。
   - 可选：用 Blender 做写实模型 → 导出 GLB → 接入 Three.js（教程里有步骤）
 - 没有真实毛发模拟；没有自动散步；没有多语言界面（目前是中文）。
 - 便携版 exe 的「开机自启」依赖 exe 路径，移动文件后需要重新勾选一次。

@@ -65,6 +65,8 @@ scene.add(rimLight);
 
 const world = new THREE.Group(); // 用来给「大小」设置做整体缩放
 scene.add(world);
+// 截图模式可以指定 --yaw=120 看侧面/背面（验证花纹用）
+if (isShot) world.rotation.y = THREE.MathUtils.degToRad(Number(params.get('yaw')) || 0);
 
 // 脚底的一团软软的接触阴影（Canvas 径向渐变 + 半透明平面）
 {

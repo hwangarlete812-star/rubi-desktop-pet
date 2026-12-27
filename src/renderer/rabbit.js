@@ -66,16 +66,107 @@ function radialTexture(stops) {
   return tex;
 }
 
+// ============================================================
+//  「橘白 · 我家兔兔」的花纹
+//  用法：给球面上的一个方向算 0..1 的「橘色程度」（0 = 白毛，1 = 橘毛），
+//  再按球体的经纬 UV 展开画成一张贴图。数值参考 reference/ 里的 6 张
+//  本尊照片（照片本身不进 Git）。
+// ============================================================
+function smoothstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/** 脑袋：白鼻梁（眉心的一片叶子）+ 橘色眼罩/脸颊 + 橘色后脑勺 */
+function skullGinger(nx, ny, nz) {
+  const ax = Math.abs(nx);
+  // 中央白色鼻梁：眼睛一带最宽（占半张脸的 0.60），往上收窄成叶尖
+  let blaze = 0.3;
+  if (ny > 0.16) blaze = 0.3 - Math.min(1, (ny - 0.16) / 0.36) * 0.25;
+  const outsideBlaze = smoothstep(blaze - 0.03, blaze + 0.03, ax); // 边缘给一点点毛绒绒的过渡
+  const notChin = smoothstep(-0.6, -0.44, ny);
+  const crown = smoothstep(0.53, 0.6, ny); // 橘色的头顶
+  const front = Math.max(outsideBlaze * notChin, crown);
+  const back = smoothstep(-0.3, -0.02, ny); // 后脑勺的橘色，往下到后颈变白
+  const w = smoothstep(-0.08, 0.2, nz);
+  return front * w + back * (1 - w);
+}
+
+/** 身体：一大片橘色鞍背 + 两侧橘肩，中间一条白腰带，胸口肚子留白 */
+function bodyGinger(nx, ny, nz) {
+  const ax = Math.abs(nx);
+  // 斑块的边缘不要太直，加一点低频率的起伏（像真毛一样不规则）
+  const wob = 0.035 * Math.sin(nx * 7.3 + nz * 5.1) + 0.02 * Math.sin(nz * 8.7 - nx * 3.3 + 1.3);
+
+  // 橙色的鞍背：从腰背一直盖到臀部
+  let t = smoothstep(-0.6 + wob, -0.45 + wob, ny) * (1 - smoothstep(0.07 + wob, 0.16 + wob, ny));
+  // 脖子两侧肩头的橘色（和鞍背之间留一条白腰带）
+  t = Math.max(
+    t,
+    smoothstep(0.34 + wob, 0.44 + wob, ny) * smoothstep(0.08, 0.2, ax) * (1 - smoothstep(0.68, 0.8, ny))
+  );
+  // 胸腹正面是白毛
+  return t * (1 - smoothstep(0.28, 0.52, nz));
+}
+
+/**
+ * 把「橘色程度」画成一张经纬展开的毛色贴图。
+ * SphereGeometry 的 UV：u 是经度（0.25 处是正脸 +Z），v 是纬度（1 是头顶）。
+ * 用贴图而不是顶点色，花纹的边界才会平滑、没有锯齿。
+ */
+function makeCoatTexture(amountFn, p, width = 1024, height = 512) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(width, height);
+
+  const fur = new THREE.Color(p.fur).convertLinearToSRGB();
+  const patch = new THREE.Color(p.patch || p.fur).convertLinearToSRGB();
+  const fr = fur.r * 255, fg = fur.g * 255, fb = fur.b * 255;
+  const pr = patch.r * 255, pg = patch.g * 255, pb = patch.b * 255;
+
+  for (let py = 0; py < height; py++) {
+    const theta = ((py + 0.5) / height) * Math.PI; // 0 = 头顶，π = 脚底
+    const sy = Math.cos(theta);
+    const st = Math.sin(theta);
+    for (let px = 0; px < width; px++) {
+      const phi = ((px + 0.5) / width) * Math.PI * 2;
+      // 和 SphereGeometry 顶点公式对齐：x = -sinθ·cosφ, y = cosθ, z = sinθ·sinφ
+      const t = amountFn(-Math.cos(phi) * st, sy, Math.sin(phi) * st);
+      const k = (py * width + px) * 4;
+      img.data[k] = fr + (pr - fr) * t;
+      img.data[k + 1] = fg + (pg - fg) * t;
+      img.data[k + 2] = fb + (pb - fb) * t;
+      img.data[k + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 export class Rabbit {
-  constructor(paletteKey = 'milktea') {
+  constructor(paletteKey = 'ginger') {
     this.root = new THREE.Group();
     this.root.name = 'Rubi';
     this.sphere = new THREE.SphereGeometry(1, 44, 32);
+    // 身体 / 脑袋要多一点顶点，花纹的边界才够细腻
+    this.bodyGeo = new THREE.SphereGeometry(1, 96, 72);
+    this.skullGeo = new THREE.SphereGeometry(1, 96, 72);
 
     // —— 材质 ——
     this.mats = {
       fur: furMaterial('#ecd9bd'),
       furLight: furMaterial('#fbf2e4'),
+      coatBody: furMaterial('#ffffff'), // 白色底 × 毛色贴图（map 在 paintCoat 里设置）
+      coatSkull: furMaterial('#ffffff'),
+      cheek: furMaterial('#ecd9bd'),
+      tuft: furMaterial('#fbf2e4'),
       ear: furMaterial('#b58a68'),
       earInner: furMaterial('#e8b9a9'),
       nose: new THREE.MeshStandardMaterial({ color: '#b2786e', roughness: 0.62 }),
@@ -138,8 +229,8 @@ export class Rabbit {
 
     const addHit = (m) => this.hitMeshes.push(m);
 
-    // 圆滚滚的梨形身体
-    const body = new THREE.Mesh(S, this.mats.fur);
+    // 圆滚滚的梨形身体（顶点色 → 橘白花纹）
+    const body = new THREE.Mesh(this.bodyGeo, this.mats.coatBody);
     body.scale.set(0.82, 0.82, 0.76);
     body.position.set(0, 0.82, -0.02);
     g.add(body);
@@ -194,15 +285,15 @@ export class Rabbit {
     this.root.add(head);
     this.head = head;
 
-    // 大脑袋
-    const skull = new THREE.Mesh(S, this.mats.fur);
+    // 大脑袋（顶点色 → 白色鼻梁 + 橘色眼罩）
+    const skull = new THREE.Mesh(this.skullGeo, this.mats.coatSkull);
     skull.scale.set(0.8, 0.7, 0.7);
     head.add(skull);
     this.hitMeshes.push(skull);
 
     // 鼓鼓的脸颊
     for (const side of [-1, 1]) {
-      const cheek = new THREE.Mesh(S, this.mats.fur);
+      const cheek = new THREE.Mesh(S, this.mats.cheek);
       cheek.scale.set(0.27, 0.25, 0.26);
       cheek.position.set(side * 0.43, -0.16, 0.35);
       head.add(cheek);
@@ -217,13 +308,13 @@ export class Rabbit {
     this.hitMeshes.push(muzzle);
 
     // 头顶呆毛（几撮小绒毛）
-    const tuft = new THREE.Mesh(S, this.mats.furLight);
+    const tuft = new THREE.Mesh(S, this.mats.tuft);
     tuft.scale.set(0.085, 0.105, 0.09);
     tuft.position.set(-0.015, 0.675, 0.16);
     tuft.rotation.z = 0.35;
     head.add(tuft);
     this.hitMeshes.push(tuft);
-    const tuft2 = new THREE.Mesh(S, this.mats.furLight);
+    const tuft2 = new THREE.Mesh(S, this.mats.tuft);
     tuft2.scale.set(0.055, 0.07, 0.06);
     tuft2.position.set(0.07, 0.69, 0.13);
     tuft2.rotation.z = -0.4;
@@ -391,20 +482,48 @@ export class Rabbit {
   //  外观 & 表情
   // =========================================================
   setPalette(key) {
-    const p = PALETTES[key] || PALETTES.milktea;
-    this.paletteKey = PALETTES[key] ? key : 'milktea';
+    const p = PALETTES[key] || PALETTES.ginger;
+    this.paletteKey = PALETTES[key] ? key : 'ginger';
     this.palette = p;
     const setFur = (mat, color) => {
       mat.color.set(color);
       mat.sheenColor.set(new THREE.Color(color).lerp(WHITE, 0.55));
     };
+    const patterned = p.pattern === 'ginger';
     setFur(this.mats.fur, p.fur);
     setFur(this.mats.furLight, p.furLight);
     setFur(this.mats.ear, p.ear);
     setFur(this.mats.earInner, p.earInner);
+    setFur(this.mats.cheek, patterned ? p.patch : p.fur);
+    setFur(this.mats.tuft, patterned ? p.patch : p.furLight);
     this.mats.nose.color.set(p.nose);
     this.mats.blush.color.set(p.blush);
     this.mats.eye.color.set(p.eye);
+    this.paintCoat();
+  }
+
+  /**
+   * 身体 / 脑袋的毛色贴图。
+   * 没有 pattern 的配色 → 整张图都是 fur 主色，和以前完全一样；
+   * pattern: 'ginger' → 白鼻梁、橘色眼罩、橘色后脑勺、橘色鞍背、白胸毛。
+   */
+  paintCoat() {
+    const p = this.palette;
+    const ginger = p.pattern === 'ginger';
+    const old = this.coatTextures || {};
+    if (old.body) old.body.dispose();
+    if (old.skull) old.skull.dispose();
+
+    const body = makeCoatTexture(ginger ? bodyGinger : () => 0, p);
+    const skull = makeCoatTexture(ginger ? skullGinger : () => 0, p);
+    this.mats.coatBody.map = body;
+    this.mats.coatSkull.map = skull;
+    this.mats.coatBody.needsUpdate = true;
+    this.mats.coatSkull.needsUpdate = true;
+    const sheen = new THREE.Color(p.fur).lerp(WHITE, 0.55);
+    this.mats.coatBody.sheenColor.copy(sheen);
+    this.mats.coatSkull.sheenColor.copy(sheen);
+    this.coatTextures = { body, skull };
   }
 
   setExpression(expr) {

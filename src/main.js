@@ -34,12 +34,12 @@ const shotAlpha = argv.includes('--alpha');
 const DEFAULT_SETTINGS = {
   name: 'Rubi',
   scale: 1,
-  palette: 'milktea',
+  palette: 'ginger',
   alwaysOnTop: true,
   idleSleepSec: 60,
   autoLaunch: false,
 };
-const PALETTE_KEYS = ['milktea', 'cream', 'oat', 'smoke'];
+const PALETTE_KEYS = ['ginger', 'milktea', 'cream', 'oat', 'smoke'];
 const SLEEP_OPTIONS = [0, 30, 60, 120];
 
 app.setName(APP_NAME);
@@ -66,7 +66,9 @@ function storePath() {
 
 function loadStore() {
   try {
-    const raw = JSON.parse(fs.readFileSync(storePath(), 'utf8'));
+    // 去掉可能存在的 BOM（用记事本改过设置文件时会带上）
+    const text = fs.readFileSync(storePath(), 'utf8').replace(/^\uFEFF/, '');
+    const raw = JSON.parse(text);
     store = {
       settings: sanitizeSettings({ ...DEFAULT_SETTINGS, ...(raw.settings || {}) }),
       windowPos: raw.windowPos || null,
@@ -219,7 +221,9 @@ function createPetWindow() {
 
   petWin.loadFile(
     path.join(__dirname, 'renderer', 'index.html'),
-    isShot ? { query: { shot: '1', pose: shotPose, ...(shotAlpha ? { alpha: '1' } : {}) } } : undefined
+    isShot
+      ? { query: { shot: '1', pose: shotPose, yaw: getArg('yaw', '0'), ...(shotAlpha ? { alpha: '1' } : {}) } }
+      : undefined
   );
 
   petWin.once('ready-to-show', () => {

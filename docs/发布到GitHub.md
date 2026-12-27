@@ -43,7 +43,7 @@ git status --short
 ```powershell
 git init -b main
 git add .
-git commit -m "feat: Rubi 垂耳兔桌宠 v0.1.0"
+git commit -m "feat: Rubi 垂耳兔桌宠 v0.2.0"
 ```
 
 如果已经初始化过（这个工作区就是这种情况），后续每次改动之后：
@@ -130,16 +130,16 @@ Git for Windows 自带 **Git Credential Manager**，会弹出一个浏览器窗�
 npm run dist
 ```
 
-会生成 `release\Rubi-0.1.0-portable.exe`（需要下载打包工具，国内网络可能较慢；
+会生成 `release\Rubi-0.2.0-portable.exe`（需要下载打包工具，国内网络可能较慢；
 可以试试 `$env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-builder-binaries/'`）。
 
 然后：
 
 1. 仓库主页 → **Releases** → **Draft a new release**；
-2. **Choose a tag** → 输入 `v0.1.0` → **Create new tag**；
-3. **Release title**：`Rubi v0.1.0 · 第一次见面`；
+2. **Choose a tag** → 输入 `v0.2.0` → **Create new tag**；
+3. **Release title**：`Rubi v0.2.0 · 照着我家的兔兔捏`；
 4. 正文写点更新内容（可以直接复制 `CHANGELOG.md`）；
-5. 把 `release\Rubi-0.1.0-portable.exe` 拖进附件区域；
+5. 把 `release\Rubi-0.2.0-portable.exe` 拖进附件区域；
 6. **Publish release**。
 
 > `release/` 和 exe 不进 Git 仓库（`.gitignore` 已忽略），用 Release 附件分发是更好的做法。
